@@ -1,0 +1,173 @@
+  
+<!DOCTYPE html>  
+<html>  
+<head>  
+<meta charset="UTF-8">  
+<meta name="viewport" content="width=device-width, initial-scale=1.0">  
+<meta name="theme-color" content="#ff8800">  
+<link rel="manifest" href="manifest.json">  
+<title>CourtCraft</title>  
+  
+<style>  
+body {  
+    font-family: Arial;  
+    background: #111;  
+    color: white;  
+    text-align: center;  
+}  
+button {  
+    padding: 12px;  
+    margin: 8px;  
+    background: orange;  
+    border: none;  
+    border-radius: 10px;  
+    font-size: 16px;  
+}  
+input, select, textarea {  
+    padding: 8px;  
+    margin: 8px;  
+    width: 80%;  
+    border-radius: 6px;  
+}  
+.screen { display: none; }  
+.active { display: block; }  
+ul { list-style: none; padding: 0; }  
+</style>  
+</head>  
+  
+<body>  
+  
+<h1>🏀 CourtCraft</h1>  
+  
+<div id="home" class="screen active">  
+    <button onclick="showScreen('planner')">Plan a Game</button>  
+    <button onclick="showScreen('skills')">Skill Builder</button>  
+    <button onclick="showScreen('timer')">Training Timer</button>  
+</div>  
+  
+<div id="planner" class="screen">  
+    <h2>Create Play</h2>  
+    <select id="playType">  
+        <option>Pick & Roll</option>  
+        <option>Isolation</option>  
+        <option>Fast Break</option>  
+        <option>Zone Offense</option>  
+        <option>5 Out Motion</option>  
+    </select><br>  
+    <textarea id="playNotes" placeholder="Play notes..."></textarea><br>  
+    <button onclick="savePlay()">Save Play</button>  
+    <ul id="playList"></ul>  
+    <button onclick="showScreen('home')">Back</button>  
+</div>  
+  
+<div id="skills" class="screen">  
+    <h2>Skill Builder</h2>  
+    <select onchange="loadSkills(this.value)">  
+        <option value="">Select Level</option>  
+        <option value="beginner">Beginner</option>  
+        <option value="intermediate">Intermediate</option>  
+        <option value="advanced">Advanced</option>  
+    </select>  
+    <ul id="skillsList"></ul>  
+    <button onclick="showScreen('home')">Back</button>  
+</div>  
+  
+<div id="timer" class="screen">  
+    <h2>Training Timer</h2>  
+    <h1 id="timeDisplay">30</h1>  
+    <button onclick="startTimer()">Start</button>  
+    <button onclick="resetTimer()">Reset</button>  
+    <button onclick="shotClock()">24s Shot Clock</button>  
+    <button onclick="showScreen('home')">Back</button>  
+</div>  
+  
+<script>  
+let seconds = 30;  
+let timerInterval;  
+let savedPlays = [];  
+  
+function showScreen(screen) {  
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));  
+    document.getElementById(screen).classList.add('active');  
+}  
+  
+function savePlay() {  
+    let type = document.getElementById("playType").value;  
+    let notes = document.getElementById("playNotes").value;  
+    let play = type + " - " + notes;  
+    savedPlays.push(play);  
+  
+    localStorage.setItem("plays", JSON.stringify(savedPlays));  
+  
+    let list = document.getElementById("playList");  
+    list.innerHTML = "";  
+    savedPlays.forEach(p => {  
+        let li = document.createElement("li");  
+        li.textContent = p;  
+        list.appendChild(li);  
+    });  
+  
+    document.getElementById("playNotes").value = "";  
+}  
+  
+function loadSkills(level) {  
+    let skills = [];  
+    if(level === "beginner") {  
+        skills = ["Stationary Dribble – 2 mins","Form Shooting – 25 shots","Mikan Layups – 20 reps","Free Throws – 10"];  
+    }  
+    if(level === "intermediate") {  
+        skills = ["Cone Zig-Zag – 3 rounds","Catch & Shoot – 50 shots","1v1 Moves – 10 each side","Speed Layups – 15"];  
+    }  
+    if(level === "advanced") {  
+        skills = ["2 Ball Combo – 3 mins","Game Speed Shooting – 100 shots","Pick & Roll Reads – 20 reps","Full Court Dribble – 5 rounds"];  
+    }  
+  
+    let list = document.getElementById("skillsList");  
+    list.innerHTML = "";  
+    skills.forEach(s => {  
+        let li = document.createElement("li");  
+        li.textContent = s;  
+        list.appendChild(li);  
+    });  
+}  
+  
+window.onload = function() {  
+    let stored = localStorage.getItem("plays");  
+    if(stored) {  
+        savedPlays = JSON.parse(stored);  
+        savedPlays.forEach(p => {  
+            let li = document.createElement("li");  
+            li.textContent = p;  
+            document.getElementById("playList").appendChild(li);  
+        });  
+    }  
+};  
+  
+function startTimer() {  
+    clearInterval(timerInterval);  
+    timerInterval = setInterval(() => {  
+        if(seconds > 0) {  
+            seconds--;  
+            document.getElementById("timeDisplay").textContent = seconds;  
+        } else {  
+            clearInterval(timerInterval);  
+            alert("Time's up!");  
+        }  
+    }, 1000);  
+}  
+  
+function resetTimer() {  
+    clearInterval(timerInterval);  
+    seconds = 30;  
+    document.getElementById("timeDisplay").textContent = seconds;  
+}  
+  
+function shotClock() {  
+    clearInterval(timerInterval);  
+    seconds = 24;  
+    document.getElementById("timeDisplay").textContent = seconds;  
+}  
+</script>  
+  
+</body>  
+</html>  
